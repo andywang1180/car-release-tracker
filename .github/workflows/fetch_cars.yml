@@ -1,0 +1,26 @@
+name: Fetch Latest Car Releases
+
+on:
+  schedule:
+    - cron: '0 */6 * * *' # 每 6 小時執行一次（UTC 時間）
+  workflow_dispatch:      # 支援在 GitHub Actions 頁面手動點選執行測試
+
+jobs:
+  scrape-and-update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install firebase-admin feedparser
+
+      - name: Run car release updater
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: python scripts/update_cars.py
