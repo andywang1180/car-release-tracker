@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>全品牌新車發表資訊查詢系統</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --danger: #dc2626;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .nav-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .auth-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .user-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #e0f2fe;
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+    }
+
+    button, select, input {
+      font-family: inherit;
+      font-size: 14px;
+      border-radius: 8px;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid transparent;
+      padding: 8px 14px;
+      font-weight: 600;
+      transition: background 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-outline:hover {
+      background: #f8fafc;
+    }
+
+    .btn-danger {
+      background: #fff;
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    .btn-danger:hover {
+      background: #fef2f2;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+    }
+
+    .auth-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 20px;
+    }
+
+    .auth-panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .auth-panel-title {
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .email-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .email-form input {
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      min-width: 200px;
+      flex: 1;
+      background: #fff;
+    }
+
+    .auth-msg {
+      margin: 10px 0 0;
+      font-size: 13px;
+      color: var(--danger);
+      min-height: 18px;
+    }
+
+    .auth-msg.ok {
+      color: #15803d;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    select, .search-input {
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .status {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    }
+
+    .badge {
+      display: inline-block;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .title {
+      margin: 0 0 8px;
+      font-size: 17px;
+      line-height: 1.4;
+    }
+
+    .summary {
+      margin: 0 0 14px;
+      font-size: 14px;
+      color: #475569;
+      line-height: 1.55;
+    }
+
+    .meta {
+      border-top: 1px solid #f1f5f9;
+      padding-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .meta a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .meta a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-inner">
+      <a href="#" class="brand">全品牌新車發表資訊查詢</a>
+      <div class="auth-bar" id="headerAuthArea">
+        <button type="button" id="googleLoginBtn" class="btn-primary">Google 登入</button>
+        <button type="button" id="toggleEmailBoxBtn" class="btn-outline">Email 登入 / 註冊</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="auth-panel" id="emailAuthPanel" style="display: none;">
+      <div class="auth-panel-header">
+        <span class="auth-panel-title" id="emailModeTitle">Email 登入</span>
+        <button type="button" id="switchModeBtn" class="btn-outline">切換為註冊新帳號</button>
+      </div>
+      <form class="email-form" id="emailAuthForm">
+        <input type="email" id="emailInput" placeholder="輸入電子信箱" required />
+        <input type="password" id="passwordInput" placeholder="輸入密碼（至少 6 碼）" minlength="6" required />
+        <button type="submit" id="emailSubmitBtn" class="btn-primary">登入</button>
+      </form>
+      <p class="auth-msg" id="authMessage"></p>
+    </section>
+
+    <div class="controls">
+      <select id="brandFilter" aria-label="篩選品牌">
+        <option value="ALL">所有品牌</option>
+      </select>
+      <input id="searchInput" class="search-input" type="search" placeholder="搜尋車款、關鍵字（如 EV、Hybrid、2026、2027）..." />
+    </div>
+
+    <div class="status" id="status">正在載入新車資料...</div>
+    <div class="grid" id="carList"></div>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged,
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      getDocs,
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+    // TODO: 替換為你的 Firebase 專案設定
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT_ID.firebasestorage.app",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID",
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const googleProvider = new GoogleAuthProvider();
+
+    const headerAuthArea = document.getElementById("headerAuthArea");
+    const emailAuthPanel = document.getElementById("emailAuthPanel");
+    const emailModeTitle = document.getElementById("emailModeTitle");
+    const switchModeBtn = document.getElementById("switchModeBtn");
+    const emailAuthForm = document.getElementById("emailAuthForm");
+    const emailInput = document.getElementById("emailInput");
+    const passwordInput = document.getElementById("passwordInput");
+    const emailSubmitBtn = document.getElementById("emailSubmitBtn");
+    const authMessage = document.getElementById("authMessage");
+
+    const brandFilter = document.getElementById("brandFilter");
+    const searchInput = document.getElementById("searchInput");
+    const statusEl = document.getElementById("status");
+    const carListEl = document.getElementById("carList");
+
+    let isRegisterMode = false;
+    let allCars = [];
+
+    function setAuthMessage(msg, isOk = false) {
+      authMessage.textContent = msg;
+      authMessage.className = isOk ? "auth-msg ok" : "auth-msg";
+    }
+
+    function bindGuestButtons() {
+      const googleBtn = document.getElementById("googleLoginBtn");
+      const toggleEmailBtn = document.getElementById("toggleEmailBoxBtn");
+
+      googleBtn?.addEventListener("click", async () => {
+        setAuthMessage("");
+        try {
+          await signInWithPopup(auth, googleProvider);
+          emailAuthPanel.style.display = "none";
+        } catch (err) {
+          console.error(err);
+          setAuthMessage(
+            err?.code === "auth/popup-closed-by-user"
+              ? "已取消 Google 登入。"
+              : "Google 登入失敗，請檢查 Firebase Auth 設定。"
+          );
+          emailAuthPanel.style.display = "block";
+        }
+      });
+
+      toggleEmailBtn?.addEventListener("click", () => {
+        emailAuthPanel.style.display =
+          emailAuthPanel.style.display === "none" ? "block" : "none";
+      });
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        emailAuthPanel.style.display = "none";
+        const label = user.displayName || user.email || "會員";
+        const avatar = user.photoURL
+          ? `<img src="${user.photoURL}" alt="${label}" class="user-avatar" referrerpolicy="no-referrer" />`
+          : `<span class="user-avatar">${label.slice(0, 1).toUpperCase()}</span>`;
+
+        headerAuthArea.innerHTML = `
+          <div class="user-info">
+            ${avatar}
+            <span>${label}</span>
+          </div>
+          <button type="button" id="logoutBtn" class="btn-danger">登出</button>
+        `;
+
+        document.getElementById("logoutBtn")?.addEventListener("click", async () => {
+          await signOut(auth);
+        });
+      } else {
+        headerAuthArea.innerHTML = `
+          <button type="button" id="googleLoginBtn" class="btn-primary">Google 登入</button>
+          <button type="button" id="toggleEmailBoxBtn" class="btn-outline">Email 登入 / 註冊</button>
+        `;
+        bindGuestButtons();
+      }
+    });
+
+    switchModeBtn.addEventListener("click", () => {
+      isRegisterMode = !isRegisterMode;
+      emailModeTitle.textContent = isRegisterMode ? "Email 註冊新帳號" : "Email 登入";
+      emailSubmitBtn.textContent = isRegisterMode ? "註冊" : "登入";
+      switchModeBtn.textContent = isRegisterMode ? "已有帳號？切換登入" : "切換為註冊新帳號";
+      setAuthMessage("");
+    });
+
+    emailAuthForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      setAuthMessage("");
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+
+      emailSubmitBtn.disabled = true;
+      try {
+        if (isRegisterMode) {
+          await createUserWithEmailAndPassword(auth, email, password);
+          setAuthMessage("註冊並登入成功！", true);
+        } else {
+          await signInWithEmailAndPassword(auth, email, password);
+          setAuthMessage("登入成功！", true);
+        }
+        emailAuthForm.reset();
+        emailAuthPanel.style.display = "none";
+      } catch (err) {
+        console.error(err);
+        const code = err?.code || "";
+        if (code === "auth/email-already-in-use") {
+          setAuthMessage("此 Email 已被註冊，請改用登入。");
+        } else if (code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found") {
+          setAuthMessage("Email 或密碼錯誤。");
+        } else if (code === "auth/weak-password") {
+          setAuthMessage("密碼強度不足，請輸入至少 6 個字元。");
+        } else {
+          setAuthMessage("操作失敗，請確認 Email 與密碼格式或 Firebase 設定。");
+        }
+      } finally {
+        emailSubmitBtn.disabled = false;
+      }
+    });
+
+    function stripHtml(html = "") {
+      const div = document.createElement("div");
+      div.innerHTML = html;
+      return div.textContent || div.innerText || "";
+    }
+
+    function populateBrands(cars) {
+      const currentValue = brandFilter.value;
+      const brands = [...new Set(cars.map((c) => c.brand).filter(Boolean))].sort();
+      brandFilter.innerHTML = `<option value="ALL">所有品牌</option>`;
+      brands.forEach((brand) => {
+        const opt = document.createElement("option");
+        opt.value = brand;
+        opt.textContent = brand;
+        brandFilter.appendChild(opt);
+      });
+      if ([...brandFilter.options].some((o) => o.value === currentValue)) {
+        brandFilter.value = currentValue;
+      }
+    }
+
+    function renderCars() {
+      const selectedBrand = brandFilter.value;
+      const keyword = searchInput.value.trim().toLowerCase();
+
+      const filtered = allCars.filter((car) => {
+        const matchBrand = selectedBrand === "ALL" || car.brand === selectedBrand;
+        const text = `${car.brand || ""} ${car.title || ""} ${stripHtml(car.summary || "")}`.toLowerCase();
+        const matchKeyword = !keyword || text.includes(keyword);
+        return matchBrand && matchKeyword;
+      });
+
+      statusEl.textContent = `共顯示 ${filtered.length} 筆新車資訊`;
+      carListEl.innerHTML = "";
+
+      if (!filtered.length) {
+        carListEl.innerHTML = `<p class="status">找不到符合條件的新車資訊。</p>`;
+        return;
+      }
+
+      filtered.forEach((car) => {
+        const cleanSummary = stripHtml(car.summary || "").trim();
+        const card = document.createElement("article");
+        card.className = "card";
+        card.innerHTML = `
+          <div>
+            <span class="badge">${car.brand || "Other"}</span>
+            <h2 class="title">${car.title || "未命名報導"}</h2>
+            <p class="summary">${cleanSummary.slice(0, 140)}${cleanSummary.length > 140 ? "..." : ""}</p>
+          </div>
+          <div class="meta">
+            <span>來源：${car.source || "-"}</span>
+            <a href="${car.source_url || "#"}" target="_blank" rel="noopener noreferrer">查看原文 →</a>
+          </div>
+        `;
+        carListEl.appendChild(card);
+      });
+    }
+
+    async function loadCars() {
+      try {
+        const snap = await getDocs(collection(db, "cars"));
+        allCars = snap.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+        populateBrands(allCars);
+        renderCars();
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = "讀取 Firestore 失敗，請確認 firebaseConfig 與 Firestore 讀取規則。";
+      }
+    }
+
+    brandFilter.addEventListener("change", renderCars);
+    searchInput.addEventListener("input", renderCars);
+
+    loadCars();
+  </script>
+</body>
+</html>
